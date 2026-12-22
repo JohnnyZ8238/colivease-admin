@@ -1775,7 +1775,8 @@ td.sel input, th.sel input { width: 17px; height: 17px; accent-color: var(--blue
           ${sel("host", "Test account (host)", hosts, h.host, true)}
           ${sel("kind", "Type", SELECTS.homeKind, h.kind)}
           ${inp("title", "Title *", h.title, 'maxlength="120"')}
-          ${sel("district", "Area", Object.entries(AREAS), h.district, true)}
+          ${sel("district", "Area", Object.entries(PLACE_PICKS), h.district, !h.districtOwn)}
+          ${inp("districtOwn", "…or another Canadian city", h.districtOwn, 'maxlength="60" placeholder="e.g. Oshawa, Hamilton, Guelph"')}
           ${inp("address", "Cross streets", h.address, 'maxlength="120" placeholder="e.g. Yonge St & Sheppard Ave"')}
           ${inp("transit", "Transit", h.transit, 'maxlength="120"')}
           ${inp("price", "Monthly rent (CAD) *", h.price, 'type="number" min="100" max="20000"')}
@@ -1903,7 +1904,7 @@ td.sel input, th.sel input { width: 17px; height: 17px; accent-color: var(--blue
           drawHomes();
           try {
             await api("POST", `/api/admin/testers/${enc(h.host)}/homes`, { homes: [{
-              photos: h.photos.map((p) => ({ mimeType: p.mimeType, data: p.data })), kind: h.kind, title: h.title.trim(), description: scrub(h.description), district: h.district, address: h.address, transit: h.transit,
+              photos: h.photos.map((p) => ({ mimeType: p.mimeType, data: p.data })), kind: h.kind, title: h.title.trim(), description: scrub(h.description), district: h.districtOwn?.trim() || h.district, address: h.address, transit: h.transit,
               price: Number(h.price), priceNegotiable: h.priceNegotiable, deposit: h.deposit, utilities: h.utilities, lease: h.lease, laundry: h.laundry, parking: h.parking, beds: Number(h.beds), baths: Number(h.baths), sqft: Number(h.sqft) || null,
               available: h.available, listDays: Number(h.listDays), amenities: h.amenities, tags: h.tags.slice(0, 6), hostLivesIn: h.hostLivesIn, speaks: h.speaks,
             }] });
