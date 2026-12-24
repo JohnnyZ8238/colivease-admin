@@ -693,8 +693,10 @@ td.sel input, th.sel input { width: 17px; height: 17px; accent-color: var(--blue
     const tpl = isOwner() ? "owner" : ME.role && !Array.isArray(ME.perms) ? ME.role : templateOf([...PERMS_SET].filter((p) => ALL_PERMS.includes(p))) || "custom";
     $("#who-role").textContent = "custom" === tpl ? `Custom · ${plural([...PERMS_SET].filter((p) => ALL_PERMS.includes(p)).length, "permission")}` : ROLE[tpl] || tpl;
     const saved = store.get("cv-admin-view");
-    go(SECTIONS.some(([k, , p]) => k === saved && allowed(p)) ? saved : "overview");
-    refreshCounts();
+    const first = SECTIONS.some(([k, , p]) => k === saved && allowed(p)) ? saved : "overview";
+    go(first);
+    // The overview page reads the badge counts itself: asking again at the same moment only doubled the slowest request.
+    if ("overview" !== first) refreshCounts();
   }
   function takeCounts(o) {
     openReports = o.openReports ?? 0;
@@ -705,8 +707,9 @@ td.sel input, th.sel input { width: 17px; height: 17px; accent-color: var(--blue
     samplesUnread = o.samplesUnread ?? 0;
     renderNav();
   }
+  // The menu badges only: the server skips the rest of the overview (every account, the sign-up chart) for ?counts=1.
   async function refreshCounts() {
-    try { takeCounts(await api("GET", "/api/admin/overview")); } catch {}
+    try { takeCounts(await api("GET", "/api/admin/overview?counts=1")); } catch {}
   }
   const page = (title, sub, tools = "") => `<div class="head"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div><div class="tools">${tools}</div></div>`;
   const loading = () => ($("#main").innerHTML = `<div class="card empty">Loading…</div>`);
